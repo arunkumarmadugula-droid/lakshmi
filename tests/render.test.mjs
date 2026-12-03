@@ -36,9 +36,9 @@ test("all six tabs render from a populated encrypted-vault shape", async () => {
     const props = { vault, persist() {}, notify() {}, openModal() {} };
     const html = modules.map((module) => renderToString(React.createElement(module.default, props)));
     assert.equal(html.length, 6);
-    assert.match(html[0], /Add a bill/i);
+    assert.match(html[0], /Record an expense/i);
     const companionAdd = renderToString(React.createElement(modules[0].default, { ...props, companion: true, currentOwner: "partner" }));
-    assert.match(companionAdd, /Card bill/i);
+    assert.match(companionAdd, />Card</i);
     assert.doesNotMatch(companionAdd, /Payslip/i);
     assert.match(html[1], /Card bills due/i);
     assert.equal((html[1].match(/class="chart-column chart-control"/g) || []).length, 1);

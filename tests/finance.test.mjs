@@ -225,6 +225,16 @@ test("payroll frequency changes per-pay values but not annual net", () => {
   assert.ok(Math.abs(monthly.netAnnual - biweekly.netAnnual) < 0.01);
 });
 
+test("payroll estimates select published 2026 and 2027 rule sets", () => {
+  const prior = estimatePayroll({ annualSalary: 100000, province: "ON", frequency: "biweekly", taxYear: 2026 });
+  const current = estimatePayroll({ annualSalary: 100000, province: "ON", frequency: "biweekly", taxYear: 2027 });
+  assert.equal(prior.taxYear, 2026);
+  assert.equal(current.taxYear, 2027);
+  assert.equal(current.provinceTaxYear, 2027);
+  assert.notEqual(current.cpp, prior.cpp);
+  assert.notEqual(current.federal + current.provincial, prior.federal + prior.provincial);
+});
+
 test("fuel economy is calculated from consecutive odometer readings", () => {
   const vault = createEmptyVault();
   vault.fuelEntries.push(
@@ -247,4 +257,17 @@ test("price comparisons normalize grams to per-kilogram prices", () => {
   assert.equal(rice.unit, "kg");
   assert.equal(rice.stores[0].price, 8);
   assert.equal(rice.savings, 1);
+});
+
+test("price comparisons match compatible package sizes and near-identical names", () => {
+  const vault = createEmptyVault();
+  vault.expenses.push(
+    { id: "a", store: "Store A", date: "2026-07-01", category: "Groceries", items: [{ name: "Organic red lentils 2 x 500 g", qty: 1, unit: "ea", lineTotal: 6 }] },
+    { id: "b", store: "Store B", date: "2026-07-02", category: "Groceries", items: [{ name: "Red lentil 1 kg", qty: 1, unit: "kg", lineTotal: 8 }] },
+  );
+  const [lentils] = priceComparisons(vault, "Groceries");
+  assert.equal(lentils.unit, "kg");
+  assert.equal(lentils.stores[0].price, 6);
+  assert.equal(Math.round(lentils.savingsPercent), 25);
+  assert.equal(lentils.confidence, "medium");
 });

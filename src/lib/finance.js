@@ -19,23 +19,44 @@ export const FREQUENCY_LABELS = {
   yearly: "Yearly",
 };
 
-const PROVINCES = {
+const PROVINCES_2026 = {
   AB: { name: "Alberta", bpa: 22769, brackets: [[61200, 0.08], [154259, 0.1], [185111, 0.12], [246813, 0.13], [370220, 0.14], [Infinity, 0.15]] },
   BC: { name: "British Columbia", bpa: 13216, brackets: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]] },
-  MB: { name: "Manitoba", bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
+  MB: { name: "Manitoba", bpa: 15780, bpaTaper: true, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
   NB: { name: "New Brunswick", bpa: 13664, brackets: [[52333, 0.094], [104666, 0.14], [193861, 0.16], [Infinity, 0.195]] },
   NL: { name: "Newfoundland and Labrador", bpa: 13094, brackets: [[44678, 0.087], [89354, 0.145], [159528, 0.158], [223340, 0.178], [285319, 0.198], [570638, 0.208], [1141275, 0.213], [Infinity, 0.218]] },
-  NS: { name: "Nova Scotia", bpa: 11967, brackets: [[30995, 0.0879], [61991, 0.1495], [97417, 0.1667], [157124, 0.175], [Infinity, 0.21]] },
+  NS: { name: "Nova Scotia", bpa: 11932, brackets: [[30995, 0.0879], [61991, 0.1495], [97417, 0.1667], [157124, 0.175], [Infinity, 0.21]] },
   NT: { name: "Northwest Territories", bpa: 18198, brackets: [[53003, 0.059], [106009, 0.086], [172346, 0.122], [Infinity, 0.1405]] },
   NU: { name: "Nunavut", bpa: 19659, brackets: [[55801, 0.04], [111602, 0.07], [181439, 0.09], [Infinity, 0.115]] },
   ON: { name: "Ontario", bpa: 12989, brackets: [[53891, 0.0505], [107785, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]], surtax: [5818, 7446], healthPremium: true },
-  PE: { name: "Prince Edward Island", bpa: 14650, brackets: [[33928, 0.095], [65820, 0.1347], [106890, 0.166], [142520, 0.1762], [200000, 0.19], [Infinity, 0.2]] },
-  QC: { name: "Quebec", bpa: 18942, brackets: [[54345, 0.14], [108680, 0.19], [132245, 0.24], [Infinity, 0.2575]], quebec: true },
+  PE: { name: "Prince Edward Island", bpa: 15000, brackets: [[33928, 0.095], [65820, 0.1347], [106890, 0.166], [142520, 0.1762], [200000, 0.19], [Infinity, 0.2]] },
+  QC: { name: "Quebec", bpa: 18952, brackets: [[54345, 0.14], [108680, 0.19], [132245, 0.24], [Infinity, 0.2575]], quebec: true },
   SK: { name: "Saskatchewan", bpa: 20381, brackets: [[54532, 0.105], [155805, 0.125], [Infinity, 0.145]] },
-  YT: { name: "Yukon", bpa: 16452, brackets: [[58523, 0.064], [117045, 0.09], [181440, 0.109], [500000, 0.128], [Infinity, 0.15]] },
+  YT: { name: "Yukon", bpa: 16452, federalBpa: true, brackets: [[58523, 0.064], [117045, 0.09], [181440, 0.109], [500000, 0.128], [Infinity, 0.15]] },
 };
 
-export const PROVINCE_OPTIONS = Object.entries(PROVINCES).map(([code, value]) => ({ code, name: value.name }));
+const PROVINCES_2027 = {
+  AB: { name: "Alberta", bpa: 23225, brackets: [[62424, 0.08], [157344, 0.1], [188813, 0.12], [251750, 0.13], [377625, 0.14], [Infinity, 0.15]] },
+  BC: { name: "British Columbia", bpa: 13216, brackets: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]] },
+  MB: { name: "Manitoba", bpa: 15780, bpaTaper: true, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
+  NB: { name: "New Brunswick", bpa: 14019, brackets: [[53693, 0.094], [107388, 0.14], [198902, 0.16], [Infinity, 0.195]] },
+  NL: { name: "Newfoundland and Labrador", bpa: 15495, brackets: [[46152, 0.087], [92303, 0.145], [164792, 0.158], [230710, 0.178], [294734, 0.198], [589469, 0.208], [1178938, 0.213], [Infinity, 0.218]] },
+  NS: { name: "Nova Scotia", bpa: 12350, brackets: [[32080, 0.0879], [64160, 0.1495], [100827, 0.1667], [162624, 0.175], [Infinity, 0.21]] },
+  NT: { name: "Northwest Territories", bpa: 18672, brackets: [[54381, 0.059], [108765, 0.086], [176827, 0.122], [Infinity, 0.1405]] },
+  NU: { name: "Nunavut", bpa: 20170, brackets: [[57252, 0.04], [114503, 0.07], [186156, 0.09], [Infinity, 0.115]] },
+  ON: { name: "Ontario", bpa: 13261, brackets: [[55023, 0.0505], [110049, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]], surtax: [5940, 7603], healthPremium: true },
+  PE: { name: "Prince Edward Island", bpa: 15000, brackets: [[33928, 0.095], [65820, 0.1347], [106890, 0.166], [142520, 0.1762], [200000, 0.19], [Infinity, 0.2]] },
+  SK: { name: "Saskatchewan", bpa: 21411, brackets: [[55950, 0.105], [159856, 0.125], [Infinity, 0.145]] },
+  YT: { name: "Yukon", bpa: 16879, federalBpa: true, brackets: [[60044, 0.064], [120088, 0.09], [186157, 0.109], [500000, 0.128], [Infinity, 0.15]] },
+};
+
+const PAYROLL_RULES = {
+  2026: { provinces: PROVINCES_2026, federalBrackets: [[58523, 0.14], [117045, 0.205], [181440, 0.26], [258482, 0.29], [Infinity, 0.33]], federalBpaMax: 16452, federalBpaMin: 14829, bpaTaperStart: 181440, bpaTaperEnd: 258482, employmentAmount: 1501, ympe: 74600, yampe: 85000, cppRate: 0.0595, cppBaseRate: 0.0495, qppRate: 0.063, qppBaseRate: 0.053, eiMax: 68900, eiRate: 0.0163, eiQuebecRate: 0.0131, qpipMax: 100250, qpipRate: 0.00494 },
+  2027: { provinces: PROVINCES_2027, federalBrackets: [[60044, 0.14], [120088, 0.205], [186157, 0.26], [265203, 0.29], [Infinity, 0.33]], federalBpaMax: 16879, federalBpaMin: 15214, bpaTaperStart: 186157, bpaTaperEnd: 265203, employmentAmount: 1540, ympe: 76700, yampe: 87400, cppRate: 0.0575, cppBaseRate: 0.0475, qppRate: 0.063, qppBaseRate: 0.053, eiMax: 70800, eiRate: 0.0164, eiQuebecRate: 0.0129, qpipMax: 106000, qpipRate: 0.0043 },
+};
+
+export const TAX_YEAR_OPTIONS = [2027, 2026];
+export const PROVINCE_OPTIONS = Object.entries(PROVINCES_2027).map(([code, value]) => ({ code, name: value.name })).concat([{ code: "QC", name: "Quebec" }]).sort((a, b) => a.name.localeCompare(b.name));
 
 function bracketTax(income, brackets) {
   let tax = 0;
@@ -48,35 +69,55 @@ function bracketTax(income, brackets) {
   return tax;
 }
 
-export function estimatePayroll({ annualSalary = 0, province = "ON", frequency = "biweekly", rrspAnnual = 0, benefitsPerPay = 0 } = {}) {
+function personalAmount(maximum, minimum, start, end, taxable) {
+  if (taxable <= start) return maximum;
+  if (taxable >= end) return minimum;
+  return maximum - (maximum - minimum) * ((taxable - start) / (end - start));
+}
+
+function provincialPersonalAmount(region, taxable, federalBpa) {
+  if (region.federalBpa) return federalBpa;
+  if (!region.bpaTaper || taxable <= 200000) return region.bpa;
+  if (taxable >= 400000) return 0;
+  return region.bpa * (1 - ((taxable - 200000) / 200000));
+}
+
+function activeBracketRate(income, brackets) {
+  return brackets.find(([cap]) => income <= cap)?.[1] || brackets.at(-1)?.[1] || 0;
+}
+
+export function estimatePayroll({ annualSalary = 0, province = "ON", frequency = "biweekly", rrspAnnual = 0, benefitsPerPay = 0, taxYear = Number(todayISO().slice(0, 4)) } = {}) {
   const gross = Math.max(0, number(annualSalary));
   const rrsp = Math.max(0, number(rrspAnnual));
   const periods = PAY_PERIODS[frequency] || 26;
-  const region = PROVINCES[province] || PROVINCES.ON;
+  const requestedTaxYear = Number(taxYear) >= 2027 ? 2027 : 2026;
+  const rules = PAYROLL_RULES[requestedTaxYear];
+  const provinceTaxYear = province === "QC" && requestedTaxYear === 2027 ? 2026 : requestedTaxYear;
+  const region = PAYROLL_RULES[provinceTaxYear].provinces[province] || rules.provinces.ON;
   const isQuebec = !!region.quebec;
-  const pensionBase = Math.max(0, Math.min(gross, 74600) - 3500);
-  const pensionRate = isQuebec ? 0.064 : 0.0595;
+  const pensionBase = Math.max(0, Math.min(gross, rules.ympe) - 3500);
+  const pensionRate = isQuebec ? rules.qppRate : rules.cppRate;
+  const pensionBaseRate = isQuebec ? rules.qppBaseRate : rules.cppBaseRate;
   const cpp1 = pensionBase * pensionRate;
-  const cpp2 = Math.max(0, Math.min(gross, 85000) - 74600) * 0.04;
-  const enhancedDeduction = pensionBase * 0.01 + cpp2;
-  const creditEligiblePension = cpp1 - pensionBase * 0.01;
-  const ei = Math.min(gross, 68900) * (isQuebec ? 0.0131 : 0.0163);
-  const qpip = isQuebec ? Math.min(gross, 100250) * 0.00494 : 0;
+  const cpp2 = Math.max(0, Math.min(gross, rules.yampe) - rules.ympe) * 0.04;
+  const enhancedDeduction = Math.max(0, cpp1 - pensionBase * pensionBaseRate) + cpp2;
+  const creditEligiblePension = pensionBase * pensionBaseRate;
+  const ei = Math.min(gross, rules.eiMax) * (isQuebec ? rules.eiQuebecRate : rules.eiRate);
+  const qpip = isQuebec ? Math.min(gross, rules.qpipMax) * rules.qpipRate : 0;
   const taxable = Math.max(0, gross - rrsp - enhancedDeduction);
-  let federalBpa = 16452;
-  if (taxable > 258482) federalBpa = 14829;
-  else if (taxable > 181440) federalBpa = 16452 - 1623 * ((taxable - 181440) / 77042);
+  const federalBpa = personalAmount(rules.federalBpaMax, rules.federalBpaMin, rules.bpaTaperStart, rules.bpaTaperEnd, taxable);
   let federal = Math.max(
     0,
-    bracketTax(taxable, [[58523, 0.14], [117045, 0.205], [181440, 0.26], [258482, 0.29], [Infinity, 0.33]])
-      - (federalBpa + Math.min(1501, gross) + creditEligiblePension + ei + qpip) * 0.14,
+    bracketTax(taxable, rules.federalBrackets)
+      - (federalBpa + Math.min(rules.employmentAmount, gross) + creditEligiblePension + ei + qpip) * 0.14,
   );
   if (isQuebec) federal *= 0.835;
   const lowRate = region.brackets[0][1];
+  const provincialBpa = provincialPersonalAmount(region, taxable, federalBpa);
   const provincialBase = Math.max(
     0,
     bracketTax(taxable, region.brackets)
-      - (region.bpa + creditEligiblePension + ei + (isQuebec ? qpip : 0)) * lowRate,
+      - (provincialBpa + creditEligiblePension + ei + (isQuebec ? qpip : 0)) * lowRate,
   );
   let surtax = 0;
   if (region.surtax) {
@@ -110,7 +151,11 @@ export function estimatePayroll({ annualSalary = 0, province = "ON", frequency =
     netPay: netAnnual / periods,
     netMonth: netAnnual / 12,
     effectiveRate: gross ? (gross - netAnnual) / gross : 0,
+    marginalRate: activeBracketRate(taxable, rules.federalBrackets) + activeBracketRate(taxable, region.brackets),
     provinceName: region.name,
+    taxYear: requestedTaxYear,
+    provinceTaxYear,
+    assumption: provinceTaxYear !== requestedTaxYear ? "Quebec's 2027 provincial payroll tables are not published yet; the 2026 Quebec table is used for that portion." : "Planning estimate using published payroll deduction parameters. Your employer's payroll may differ.",
   };
 }
 
@@ -667,29 +712,102 @@ export function fuelMetrics(vault, vehicleId) {
   return { entries, trips, average, costPer100, kmTracked, bestStation: stations.find((item) => item.fills >= 2) || stations[0] || null };
 }
 
+const PRICE_NAME_STOP_WORDS = new Set(["fresh", "organic", "original", "classic", "premium", "large", "medium", "small", "size"]);
+
+function productTokens(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\b\d+(?:\.\d+)?\s*[x\u00d7]\s*\d+(?:\.\d+)?\s*(?:kg|g|lb|lbs|l|ml|pack|pk)\b/g, " ")
+    .replace(/\b\d+(?:\.\d+)?\s*(?:kg|g|lb|lbs|l|ml|pack|pk)\b/g, " ")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => token.length > 3 && token.endsWith("s") && !token.endsWith("ss") ? token.slice(0, -1) : token)
+    .filter((token) => !PRICE_NAME_STOP_WORDS.has(token));
+}
+
+function tokenSimilarity(left, right) {
+  const a = new Set(left);
+  const b = new Set(right);
+  const intersection = [...a].filter((token) => b.has(token)).length;
+  const union = new Set([...a, ...b]).size;
+  return union ? intersection / union : 0;
+}
+
+function packageQuantity(item) {
+  const unitValue = String(item.unit || "ea").toLowerCase();
+  const rawQuantity = number(item.qty) || 0;
+  const name = String(item.name || "").toLowerCase();
+  const multi = name.match(/(\d+(?:\.\d+)?)\s*[x\u00d7]\s*(\d+(?:\.\d+)?)\s*(kg|g|lb|lbs|l|ml)\b/i);
+  const single = name.match(/\b(\d+(?:\.\d+)?)\s*(kg|g|lb|lbs|l|ml)\b/i);
+  let quantity = rawQuantity || 1;
+  let unit = unitValue;
+  if ((!rawQuantity || (rawQuantity === 1 && unitValue === "ea")) && multi) {
+    quantity = number(multi[1]) * number(multi[2]);
+    unit = multi[3].toLowerCase();
+  } else if ((!rawQuantity || (rawQuantity === 1 && unitValue === "ea")) && single) {
+    quantity = number(single[1]);
+    unit = single[2].toLowerCase();
+  }
+  if (["lbs", "pound", "pounds"].includes(unit)) unit = "lb";
+  if (unit === "g") return { quantity: quantity / 1000, unit: "kg" };
+  if (unit === "lb") return { quantity: quantity * 0.453592, unit: "kg" };
+  if (unit === "ml") return { quantity: quantity / 1000, unit: "L" };
+  if (unit === "l") return { quantity, unit: "L" };
+  return { quantity, unit: unit === "each" ? "ea" : unit };
+}
+
+function daysSince(value) {
+  const stamp = new Date(`${value}T12:00:00`).getTime();
+  return Number.isFinite(stamp) ? Math.max(0, Math.floor((Date.now() - stamp) / 86400000)) : Infinity;
+}
+
 export function priceComparisons(vault, category = "All") {
-  const products = {};
+  const groups = [];
   for (const expense of vault.expenses) {
     if (category !== "All" && expense.category !== category) continue;
     for (const item of expense.items || []) {
-      const key = String(item.name || "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
-      if (!key || !number(item.lineTotal)) continue;
-      const quantity = number(item.qty) || 1;
-      let unitPrice = number(item.lineTotal) / quantity;
-      let unit = item.unit || "ea";
-      if (unit === "g") { unitPrice *= 1000; unit = "kg"; }
-      if (unit === "lb") { unitPrice /= 0.453592; unit = "kg"; }
-      if (unit === "ml") { unitPrice *= 1000; unit = "L"; }
-      const product = products[key] ||= { name: item.name, unit, category: expense.category, stores: {} };
-      const store = expense.store || "Unknown store";
-      const current = product.stores[store];
-      if (!current || expense.date > current.date) product.stores[store] = { store, price: unitPrice, date: expense.date };
+      const tokens = productTokens(item.name);
+      const lineTotal = number(item.lineTotal);
+      const normalized = packageQuantity(item);
+      if (!tokens.length || lineTotal <= 0 || normalized.quantity <= 0) continue;
+      const exactKey = tokens.slice().sort().join(" ");
+      const candidate = groups.find((group) => group.category === expense.category && group.unit === normalized.unit
+        && (group.key === exactKey || tokenSimilarity(group.tokens, tokens) >= 0.66));
+      const group = candidate || { key: exactKey, tokens, name: item.name, unit: normalized.unit, category: expense.category, observations: [] };
+      if (!candidate) groups.push(group);
+      group.observations.push({
+        store: expense.store?.trim() || "Unknown store",
+        price: lineTotal / normalized.quantity,
+        date: expense.date,
+        itemName: item.name,
+        matchScore: group.key === exactKey ? 1 : tokenSimilarity(group.tokens, tokens),
+      });
     }
   }
-  return Object.values(products).map((product) => {
-    const stores = Object.values(product.stores).sort((a, b) => a.price - b.price);
-    return { ...product, stores, savings: stores.length > 1 ? stores.at(-1).price - stores[0].price : 0 };
-  }).filter((item) => item.stores.length > 1).sort((a, b) => b.savings - a.savings);
+  return groups.map((product) => {
+    const latestByStore = {};
+    for (const observation of product.observations) {
+      const storeKey = observation.store.toLowerCase();
+      const current = latestByStore[storeKey];
+      if (!current || observation.date > current.date) latestByStore[storeKey] = observation;
+    }
+    const stores = Object.values(latestByStore).sort((a, b) => a.price - b.price);
+    const savings = stores.length > 1 ? stores.at(-1).price - stores[0].price : 0;
+    const best = stores[0];
+    const oldestMatch = product.observations.reduce((score, item) => Math.min(score, item.matchScore), 1);
+    const confidence = stores.length >= 3 && oldestMatch >= 0.8 ? "high" : oldestMatch >= 0.66 ? "medium" : "low";
+    return {
+      ...product,
+      stores,
+      savings,
+      savingsPercent: best && stores.length > 1 ? (savings / stores.at(-1).price) * 100 : 0,
+      sampleCount: product.observations.length,
+      lastSeen: stores.reduce((latest, item) => item.date > latest ? item.date : latest, ""),
+      stale: best ? daysSince(best.date) > 90 : true,
+      confidence,
+    };
+  }).filter((item) => item.stores.length > 1).sort((a, b) => b.savingsPercent - a.savingsPercent || b.sampleCount - a.sampleCount);
 }
 
 export function localInsights(vault, month, scope = "household") {

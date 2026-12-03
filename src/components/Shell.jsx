@@ -369,36 +369,40 @@ function HouseholdModal({ vault, persist, notify, companion, installInfo, onInst
   }
 
   if (companion) return (
-    <Modal label="Linked household" title="Send updates" onClose={onClose}>
+    <Modal label="Linked household" title="Household update" onClose={onClose}>
       <div className="form-stack">
-        <div className="security-banner"><span className="icon-box"><Icon name="sync" /></span><div><strong>{pending} unsent change{pending === 1 ? "" : "s"}</strong><div className="helper">A successful send advances the checkpoint. The next send begins after that point.</div></div></div>
-        <div className="row with-icon"><span className="icon-box"><Icon name="download" /></span><span>Lakshmi on this phone<br /><span className="helper">{installInfo.installed ? "Installed as a standalone app" : installInfo.available ? "Ready to install from this browser" : installInfo.platform === "android" ? "Chrome menu > Add to Home screen > Install" : "Browser menu > Add to Home screen"}</span></span>{!installInfo.installed && installInfo.available && <Button compact onClick={onInstall}><Icon name="download" />Install</Button>}</div>
-        <div className="privacy-note">Card bill is available beside Receipt on the Add page. Statements, due dates, and payments stay owned by this companion profile and are included in encrypted updates.</div>
+        <div className="security-banner"><span className="icon-box"><Icon name={pending ? "sync" : "check"} /></span><div><strong>{pending ? `${pending} change${pending === 1 ? "" : "s"} ready to send` : "Everything is shared"}</strong><div className="helper">Expenses, refunds, card bills, payments, and joint-account movements are bundled together.</div></div></div>
+        <Button kind="primary" disabled={busy || pending === 0} onClick={() => sendUpdate(false)}><Icon name="share" />{busy ? "Preparing..." : pending ? "Send household update" : "No new changes"}</Button>
         <div className="row"><span>Last sent</span><strong>{summary.lastSentAt ? new Date(summary.lastSentAt).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Never"}</strong></div>
-        <Button kind="primary" disabled={busy || pending === 0} onClick={() => sendUpdate(false)}><Icon name="share" />{busy ? "Preparing..." : "Send updates now"}</Button>
-        <div className="card-header no-margin"><div><div className="label">Receive joint balance</div><div className="helper">Import the latest encrypted joint-account snapshot from the primary app</div></div></div>
-        <FileButton onFile={receiveJointUpdate} disabled={busy}><Icon name="restore" />Import joint update</FileButton>
-        {vault.partnerSync?.lastJointImportedAt && <div className="helper">Last reconciled {new Date(vault.partnerSync.lastJointImportedAt).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>}
-        <details className="settings-section"><summary><span><Icon name="restore" />Recovery</span><Icon name="chevron-down" /></summary><div className="settings-section-body"><div className="helper">Use a full resync only when the primary app reports a missing earlier update.</div><Button disabled={busy} onClick={() => sendUpdate(true)}><Icon name="sync" />Send full resync</Button></div></details>
-        <div className="privacy-note">The update file is encrypted for this household. Choose the primary user in Messages, WhatsApp, Mail, or another share target.</div>
+        <div className="privacy-note">The file is encrypted for this household. Share it with the primary user through Messages, WhatsApp, Mail, or Files.</div>
+        <details className="settings-section"><summary><span><Icon name="settings" />Install and recovery</span><Icon name="chevron-down" /></summary><div className="settings-section-body">
+          <div className="row with-icon"><span className="icon-box"><Icon name="download" /></span><span>Lakshmi on this phone<br /><span className="helper">{installInfo.installed ? "Installed as a standalone app" : installInfo.available ? "Ready to install from this browser" : installInfo.platform === "android" ? "Chrome menu > Add to Home screen > Install" : "Browser menu > Add to Home screen"}</span></span>{!installInfo.installed && installInfo.available && <Button compact onClick={onInstall}><Icon name="download" />Install</Button>}</div>
+          <FileButton onFile={receiveJointUpdate} disabled={busy}><Icon name="restore" />Import joint balance from primary</FileButton>
+          {vault.partnerSync?.lastJointImportedAt && <div className="helper">Joint balance updated {new Date(vault.partnerSync.lastJointImportedAt).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>}
+          <Button disabled={busy} onClick={() => sendUpdate(true)}><Icon name="sync" />Repair with full history</Button>
+        </div></details>
       </div>
     </Modal>
   );
 
   return (
-    <Modal label="Linked household" title={vault.householdLink?.enabled ? "Partner expenses" : "Add a companion"} onClose={onClose}>
+    <Modal label="Linked household" title={vault.householdLink?.enabled ? "Household updates" : "Add a companion"} onClose={onClose}>
       <div className="form-stack">
-        <div className="security-banner"><span className="icon-box"><Icon name="users" /></span><div><strong>{vault.householdLink?.enabled ? `${vault.householdLink.partnerName || "Partner"} is linked` : "Manual, private transfer"}</strong><div className="helper">Each person keeps a separate encrypted profile. Only shared update files move partner expenses.</div></div></div>
-        <Field label="Partner name"><Input value={partnerName} onChange={(event) => setPartnerName(event.target.value)} /></Field>
-        <Button kind="primary" disabled={busy || !partnerName.trim()} onClick={shareInvite}><Icon name="share" />{vault.householdLink?.enabled ? "Share invitation again" : "Enable and share invitation"}</Button>
-        <div className="privacy-note">On Android, your partner opens the invitation in Chrome, creates the encrypted profile, then uses Install app. Receipt and card-statement capture are available in that private companion app.</div>
-        {vault.householdLink?.enabled && <>
-          <div className="card-header no-margin"><div><div className="label">Receive updates</div><div className="helper">Import the latest file your partner sent</div></div></div>
-          <FileButton onFile={receiveUpdate} disabled={busy} kind="primary"><Icon name="upload" />Import partner update</FileButton>
+        <div className="security-banner"><span className="icon-box"><Icon name="users" /></span><div><strong>{vault.householdLink?.enabled ? `${vault.householdLink.partnerName || "Partner"} is linked` : "Private household, separate profiles"}</strong><div className="helper">Each person keeps an encrypted ledger. Only an update file selected by you moves records between phones.</div></div></div>
+        {vault.householdLink?.enabled ? <>
+          <FileButton onFile={receiveUpdate} disabled={busy} kind="primary"><Icon name="upload" />Import household update</FileButton>
           <div className="row"><span>Last received</span><strong>{summary.latest?.lastImportedAt ? new Date(summary.latest.lastImportedAt).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Never"}</strong></div>
-          {summary.latest && <div className="helper">Imported through update #{summary.latest.lastSequence}. Re-importing the same file is safe and creates no duplicates.</div>}
-          {vault.jointAccount?.enabled && <Button disabled={busy} onClick={shareJointUpdate}><Icon name="share" />Share joint-account update</Button>}
-          <Button kind="danger" compact onClick={unlink}><Icon name="x" />Turn off link</Button>
+          <div className="privacy-note">Importing the same update twice is safe. Lakshmi ignores records it already has.</div>
+          <details className="settings-section"><summary><span><Icon name="settings" />Manage household link</span><Icon name="chevron-down" /></summary><div className="settings-section-body">
+            <Field label="Partner name"><Input value={partnerName} onChange={(event) => setPartnerName(event.target.value)} /></Field>
+            <Button disabled={busy || !partnerName.trim()} onClick={shareInvite}><Icon name="share" />Share invitation again</Button>
+            {vault.jointAccount?.enabled && <Button disabled={busy} onClick={shareJointUpdate}><Icon name="share" />Send joint balance to partner</Button>}
+            <Button kind="danger" compact onClick={unlink}><Icon name="x" />Turn off link</Button>
+          </div></details>
+        </> : <>
+          <Field label="Partner name"><Input value={partnerName} onChange={(event) => setPartnerName(event.target.value)} /></Field>
+          <Button kind="primary" disabled={busy || !partnerName.trim()} onClick={shareInvite}><Icon name="share" />Create private invitation</Button>
+          <div className="privacy-note">Your partner opens the invitation in Chrome or Safari, creates a private profile, and installs Lakshmi from the browser. Receipt and card-statement capture are included.</div>
         </>}
       </div>
     </Modal>

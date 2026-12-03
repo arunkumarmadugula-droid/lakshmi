@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BUDGET_SUBCATEGORIES, CATEGORIES } from "../data/defaults.js";
-import { budgetActuals, buildAIPayload, buildFinancialPlan, estimatePayroll, FREQUENCY_LABELS, incomeAmountOnDate, loanPayoffMonths, monthStats, monthlyEquivalent, PROVINCE_OPTIONS, salaryVersionOnDate, totalBudgetAmount, totalSavingsAllocated } from "../lib/finance.js";
+import { budgetActuals, buildAIPayload, buildFinancialPlan, estimatePayroll, FREQUENCY_LABELS, incomeAmountOnDate, loanPayoffMonths, monthStats, monthlyEquivalent, PROVINCE_OPTIONS, salaryVersionOnDate, TAX_YEAR_OPTIONS, totalBudgetAmount, totalSavingsAllocated } from "../lib/finance.js";
 import { currentMonth, money, number, todayISO, uid } from "../lib/format.js";
 import { detectDiscretionaryLeaks, parseAiResult, prepareDocument } from "../lib/importers.js";
 import { analyzeDocument, askFinancialAssistant } from "../lib/openai.js";
@@ -9,6 +9,8 @@ import { Button, Card, CardHeader, EmptyState, Field, FileButton, Icon, IconButt
 import RelocationAffordabilitySimulator from "../components/RelocationAffordabilitySimulator.jsx";
 import SavingsRunwaySimulator from "../components/SavingsRunwaySimulator.jsx";
 import ScenarioStudio from "../components/ScenarioStudio.jsx";
+
+const CURRENT_TAX_YEAR = Number(todayISO().slice(0, 4)) >= 2027 ? 2027 : 2026;
 
 export default function BudgetTab({ vault, persist, notify, openModal, profileId, keyObject }) {
   const [mode, setMode] = useState("income");
@@ -21,7 +23,7 @@ export default function BudgetTab({ vault, persist, notify, openModal, profileId
   const totalBudget = totalBudgetAmount(vault);
   const activeVersion = salary ? salaryVersionOnDate(salary, todayISO()) : null;
   const activeSalary = salary ? { ...salary, ...(activeVersion || {}) } : null;
-  const activePayroll = isCanada && activeSalary?.annualSalary ? estimatePayroll({ annualSalary: activeSalary.annualSalary, province: activeSalary.province || vault.settings.province, frequency: activeSalary.frequency, rrspAnnual: activeSalary.rrspAnnual, benefitsPerPay: activeSalary.benefitsPerPay }) : null;
+  const activePayroll = isCanada && activeSalary?.annualSalary ? estimatePayroll({ annualSalary: activeSalary.annualSalary, province: activeSalary.province || vault.settings.province, frequency: activeSalary.frequency, rrspAnnual: activeSalary.rrspAnnual, benefitsPerPay: activeSalary.benefitsPerPay, taxYear: activeSalary.taxYear || CURRENT_TAX_YEAR }) : null;
   const activeNetPay = salary ? incomeAmountOnDate(salary, todayISO()) : 0;
   const financialPlan = useMemo(() => buildFinancialPlan(vault), [vault]);
   const activeVehicle = vault.vehicles.find((item) => item.active !== false) || vault.vehicles[0];
@@ -77,7 +79,7 @@ export default function BudgetTab({ vault, persist, notify, openModal, profileId
 
           {activePayroll && (
             <Card>
-              <CardHeader label={`${salary.owner === "spouse" || salary.owner === "partner" ? "Partner" : "Your"} salary - Canada 2026 estimate`} helper={`${activeSalary.company || activeSalary.name} - ${activePayroll.provinceName}`} action={<div className="inline-actions"><Button compact onClick={() => openModal({ content: <BonusModal vault={vault} salary={salary} persist={persist} notify={notify} onClose={() => openModal(null)} /> })}><Icon name="plus" />Bonus</Button><Button compact onClick={() => openModal({ content: <IncomeEditor vault={vault} source={salary} persist={persist} notify={notify} onClose={() => openModal(null)} /> })}><Icon name="edit" />Edit</Button></div>} />
+              <CardHeader label={`${salary.owner === "spouse" || salary.owner === "partner" ? "Partner" : "Your"} salary - ${activePayroll.taxYear} estimate`} helper={`${activeSalary.company || activeSalary.name} - ${activePayroll.provinceName}`} action={<div className="inline-actions"><Button compact onClick={() => openModal({ content: <BonusModal vault={vault} salary={salary} persist={persist} notify={notify} onClose={() => openModal(null)} /> })}><Icon name="plus" />Bonus</Button><Button compact onClick={() => openModal({ content: <IncomeEditor vault={vault} source={salary} persist={persist} notify={notify} onClose={() => openModal(null)} /> })}><Icon name="edit" />Edit</Button></div>} />
               {salaries.length > 1 && <Segmented columns={2} label="Salary estimate" value={salary.id} onChange={setSalaryId} options={salaries.map((item) => ({ value: item.id, label: item.owner === "spouse" || item.owner === "partner" ? "Partner" : "Me" }))} />}
               <div className="metric-grid">
                 <div className="metric-tile in"><div className="label">Net / pay</div><div className="metric-value">{money(activeNetPay, 0)}</div><div className="helper">{FREQUENCY_LABELS[activeSalary.frequency]}</div></div>
@@ -93,7 +95,12 @@ export default function BudgetTab({ vault, persist, notify, openModal, profileId
               ].map(([label, value]) => <div className="row" key={label}><span>{label}</span><strong className="money">-{money(value)}</strong></div>)}
               {(activeSalary.payAdjustments || []).map((item) => <div className="row" key={item.id}><span>{item.name}<br /><span className="helper">{item.frequency === "perpay" ? "Every pay" : FREQUENCY_LABELS[item.frequency]}</span></span><strong className={`money ${item.direction === "in" ? "text-in" : "text-out"}`}>{item.direction === "in" ? "+" : "-"}{money(item.amount)}</strong></div>)}
               {(salary.salaryHistory || []).length > 1 && <details className="settings-section"><summary><span><Icon name="calendar" />Salary rate history</span><Icon name="chevron-down" /></summary><div className="settings-section-body">{[...salary.salaryHistory].sort((a, b) => String(b.effectiveDate).localeCompare(String(a.effectiveDate))).map((version) => <div className="row" key={version.id || version.effectiveDate}><span>{version.effectiveDate}<br /><span className="helper">{version.reason || "Salary rate"}</span></span><strong className="money">{money(version.amount)}/pay</strong></div>)}</div></details>}
-              <div className="tax-note">Planning estimate using 2026 payroll parameters. A real payslip remains the source of truth.</div>
+              <details className="settings-section"><summary><span><Icon name="calculator" />Tax calculation details</span><Icon name="chevron-down" /></summary><div className="settings-section-body">
+                <div className="row"><span>Effective deductions</span><strong>{Math.round(activePayroll.effectiveRate * 100)}%</strong></div>
+                <div className="row"><span>Combined marginal rate</span><strong>{Math.round(activePayroll.marginalRate * 100)}%</strong></div>
+                <div className="row"><span>Annual take-home</span><strong className="money text-in">{money(activePayroll.netAnnual)}</strong></div>
+                <div className="tax-note">{activePayroll.assumption} A real payslip remains the source of truth.</div>
+              </div></details>
             </Card>
           )}
 
@@ -258,14 +265,14 @@ function IncomeEditor({ vault, source, persist, notify, onClose }) {
   const [kind, setKind] = useState(source?.kind || "salary");
   const [effectiveDate, setEffectiveDate] = useState(todayISO());
   const [changeReason, setChangeReason] = useState("");
-  const [form, setForm] = useState(source || {
+  const [form, setForm] = useState(source ? { ...source, taxYear: source.taxYear || CURRENT_TAX_YEAR } : {
     id: uid("income-source"), kind: "salary", name: "My salary", company: "", owner: vault.incomeSources.some((item) => item.owner === "me" && item.kind === "salary") ? "spouse" : "me",
-    annualSalary: "", province: vault.settings.province || "ON", frequency: "biweekly", benefitsPerPay: 0, rrspAnnual: 0,
+    annualSalary: "", province: vault.settings.province || "ON", taxYear: CURRENT_TAX_YEAR, frequency: "biweekly", benefitsPerPay: 0, rrspAnnual: 0,
     amount: 0, baseNetPay: "", nextDate: todayISO(), savingsPercent: 0, active: true, autoPost: true,
   });
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const periods = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12 }[form.frequency] || 26;
-  const payroll = kind === "salary" && isCanada ? estimatePayroll({ annualSalary: form.annualSalary, province: form.province, frequency: form.frequency, benefitsPerPay: form.benefitsPerPay, rrspAnnual: form.rrspAnnual }) : null;
+  const payroll = kind === "salary" && isCanada ? estimatePayroll({ annualSalary: form.annualSalary, province: form.province, frequency: form.frequency, benefitsPerPay: form.benefitsPerPay, rrspAnnual: form.rrspAnnual, taxYear: form.taxYear || CURRENT_TAX_YEAR }) : null;
   const baseNetPay = kind === "salary" ? (isCanada ? payroll?.netPay || 0 : number(form.baseNetPay ?? form.amount)) : 0;
   const adjustmentPerPay = kind === "salary" ? (form.payAdjustments || []).reduce((sum, item) => {
     const perPay = item.frequency === "perpay" ? number(item.amount) : monthlyEquivalent(item.amount, item.frequency) * 12 / periods;
@@ -284,6 +291,7 @@ function IncomeEditor({ vault, source, persist, notify, onClose }) {
         amount: adjustedNetPay,
         baseNetPay,
         annualSalary: number(form.annualSalary),
+        taxYear: Number(form.taxYear) || CURRENT_TAX_YEAR,
         benefitsPerPay: number(form.benefitsPerPay),
         rrspAnnual: number(form.rrspAnnual),
         savingsPercent: number(form.savingsPercent),
@@ -296,6 +304,7 @@ function IncomeEditor({ vault, source, persist, notify, onClose }) {
         amount: adjustedNetPay,
         baseNetPay,
         annualSalary: number(form.annualSalary),
+        taxYear: Number(form.taxYear) || CURRENT_TAX_YEAR,
         province: form.province,
         frequency: form.frequency,
         benefitsPerPay: number(form.benefitsPerPay),
@@ -311,6 +320,7 @@ function IncomeEditor({ vault, source, persist, notify, onClose }) {
           amount: number(source.amount),
           baseNetPay: number(source.baseNetPay || source.amount),
           annualSalary: number(source.annualSalary),
+          taxYear: Number(source.taxYear) || CURRENT_TAX_YEAR,
           province: source.province,
           frequency: source.frequency,
           benefitsPerPay: number(source.benefitsPerPay),
@@ -343,8 +353,8 @@ function IncomeEditor({ vault, source, persist, notify, onClose }) {
         <Segmented columns={2} label="Income type" value={kind} onChange={setKind} options={[{ value: "salary", label: "Salary" }, { value: "other", label: "Other income" }]} />
         {kind === "salary" ? (
           <>
-            <div className="field-grid"><Field label="Belongs to"><Select value={form.owner || "me"} onChange={(event) => update("owner", event.target.value)}><option value="me">Me</option><option value="spouse">Spouse</option></Select></Field>{isCanada ? <Field label="Province"><Select value={form.province || "ON"} onChange={(event) => update("province", event.target.value)}>{PROVINCE_OPTIONS.map((item) => <option value={item.code} key={item.code}>{item.code}</option>)}</Select></Field> : <Field label="Payroll region"><Input value="India" disabled /></Field>}</div>
-            <Field label="Company"><Input value={form.company || ""} onChange={(event) => update("company", event.target.value)} /></Field>
+            <div className="field-grid"><Field label="Belongs to"><Select value={form.owner || "me"} onChange={(event) => update("owner", event.target.value)}><option value="me">Me</option><option value="spouse">Spouse</option></Select></Field><Field label="Company"><Input value={form.company || ""} onChange={(event) => update("company", event.target.value)} /></Field></div>
+            {isCanada ? <div className="field-grid"><Field label="Province"><Select value={form.province || "ON"} onChange={(event) => update("province", event.target.value)}>{PROVINCE_OPTIONS.map((item) => <option value={item.code} key={item.code}>{item.code} - {item.name}</option>)}</Select></Field><Field label="Tax year"><Select value={form.taxYear || CURRENT_TAX_YEAR} onChange={(event) => update("taxYear", Number(event.target.value))}>{TAX_YEAR_OPTIONS.map((year) => <option value={year} key={year}>{year}</option>)}</Select></Field></div> : <Field label="Payroll region"><Input value="India" disabled /></Field>}
             {source && <><div className="field-grid"><Field label="New rate effective from"><Input type="date" value={effectiveDate} onChange={(event) => setEffectiveDate(event.target.value)} /></Field><Field label="Change note"><Input value={changeReason} placeholder="Raise, promotion, new role" onChange={(event) => setChangeReason(event.target.value)} /></Field></div><div className="privacy-note">Recorded deposits stay unchanged. Unposted salary deposits use this rate from the effective date.</div></>}
             <div className="field-grid"><Field label="Annual salary"><Input inputMode="decimal" value={form.annualSalary ?? ""} onChange={(event) => update("annualSalary", event.target.value)} /></Field><Field label="Frequency"><Select value={form.frequency || "biweekly"} onChange={(event) => update("frequency", event.target.value)}><option value="weekly">Weekly</option><option value="biweekly">Bi-weekly</option><option value="semimonthly">Semi-monthly</option><option value="monthly">Monthly</option></Select></Field></div>
             {isCanada ? <><div className="field-grid"><Field label="Benefits / pay"><Input inputMode="decimal" value={form.benefitsPerPay ?? ""} onChange={(event) => update("benefitsPerPay", event.target.value)} /></Field><Field label="RRSP / year"><Input inputMode="decimal" value={form.rrspAnnual ?? ""} onChange={(event) => update("rrspAnnual", event.target.value)} /></Field></div><div className="metric-grid"><div className="metric-tile in"><div className="label">Net / pay</div><div className="metric-value">{money(adjustedNetPay, 0)}</div></div><div className="metric-tile"><div className="label">Tax / pay</div><div className="metric-value">{money((payroll.federal + payroll.provincial) / payroll.periods, 0)}</div></div><div className="metric-tile"><div className="label">CPP + EI</div><div className="metric-value">{money((payroll.cpp + payroll.ei + payroll.qpip) / payroll.periods, 0)}</div></div></div></> : <><Field label="Take-home per pay"><Input inputMode="decimal" value={form.baseNetPay ?? form.amount ?? ""} onChange={(event) => update("baseNetPay", event.target.value)} /></Field><div className="metric-grid"><div className="metric-tile in"><div className="label">Net / pay</div><div className="metric-value">{money(adjustedNetPay, 0)}</div></div><div className="metric-tile"><div className="label">Net / month</div><div className="metric-value">{money(monthlyEquivalent(adjustedNetPay, form.frequency), 0)}</div></div><div className="metric-tile"><div className="label">Pays / year</div><div className="metric-value">{periods}</div></div></div><div className="privacy-note">Use your expected take-home amount. Uploading a payslip later will reconcile the actual without inventing an Indian tax estimate.</div></>}

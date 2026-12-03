@@ -2686,6 +2686,79 @@ textarea::placeholder {
 
 .studio-methodology p { margin: 7px 0 0; }
 
+.price-list {
+  border-top: 1px solid var(--line);
+}
+
+.price-result {
+  border-bottom: 1px solid var(--line);
+}
+
+.price-result:last-child {
+  border-bottom: 0;
+}
+
+.price-result summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 18px;
+  gap: 10px;
+  align-items: center;
+  min-height: 66px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.price-result summary::-webkit-details-marker {
+  display: none;
+}
+
+.price-result summary > svg:last-child {
+  color: var(--muted);
+  transition: transform 240ms var(--spring);
+}
+
+.price-result[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.price-result-copy,
+.price-result-value {
+  min-width: 0;
+}
+
+.price-result-copy strong,
+.price-result-copy small,
+.price-result-value strong,
+.price-result-value small {
+  display: block;
+}
+
+.price-result-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.price-result-copy small,
+.price-result-value small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.price-result-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-result-value small {
+  color: var(--inflow);
+}
+
+.price-result-body {
+  padding: 0 0 12px 44px;
+}
+
 @media (min-width: 781px) {
   .app-shell {
     grid-template-columns: 94px minmax(0, 1fr);

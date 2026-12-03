@@ -433,20 +433,20 @@ export default function AddTab({ vault, persist, notify, openModal, profileId, k
   }
 
   const copy = mode === "receipt"
-    ? { label: "Add a bill", helper: "Camera, photo, or PDF. Review every item before saving." }
+    ? { label: "Record an expense", helper: "Scan a receipt, upload a file, or enter the amount yourself." }
     : mode === "payslip"
-      ? { label: "Add a payslip", helper: "Camera, screenshot, or PDF. Review pay and deductions." }
-      : { label: "Add a card statement", helper: "Capture balance, generation date, and due date." };
+      ? { label: "Record a payslip", helper: "Scan or upload once, then confirm pay and deductions." }
+      : { label: "Record a card statement", helper: "Capture the balance, statement date, and due date." };
 
   return (
     <>
       <Segmented columns={companion ? 2 : undefined} label="Document type" value={mode} onChange={changeMode} options={companion ? [
-        { value: "receipt", label: "Receipt" },
-        { value: "card", label: "Card bill" },
+        { value: "receipt", label: "Expense" },
+        { value: "card", label: "Card" },
       ] : [
-        { value: "receipt", label: "Receipt" },
+        { value: "receipt", label: "Expense" },
         { value: "payslip", label: "Payslip" },
-        { value: "card", label: "Card bill" },
+        { value: "card", label: "Card" },
       ]} />
 
       {!draft && (
@@ -455,6 +455,8 @@ export default function AddTab({ vault, persist, notify, openModal, profileId, k
           <div className="button-row">
             <FileButton accept={CAMERA_ACCEPT} capture="environment" onFile={loadFile} kind="primary" disabled={!!busy}><Icon name="camera" />Camera</FileButton>
             <FileButton accept={ACCEPT} onFile={loadFile} disabled={!!busy}><Icon name="image" />Photo / PDF</FileButton>
+            <Button onClick={startManual} disabled={!!busy}><Icon name="edit" />Manual</Button>
+            {mode === "receipt" && <Button kind="ghost" onClick={startRefund} disabled={!!busy}><Icon name="restore" />Refund</Button>}
           </div>
           {busy && <div className="upload-status" role="status">{busy}</div>}
           {error && <div className="error-text">{error}</div>}
@@ -469,17 +471,6 @@ export default function AddTab({ vault, persist, notify, openModal, profileId, k
           {busy && <div className="upload-status" role="status">{busy}</div>}
           {error && <div className="error-text">{error}</div>}
         </>
-      )}
-
-      {!draft && (
-        <Card>
-          <CardHeader
-            label="Manual entry"
-            helper={mode === "receipt" ? "Cash, rent, recurring items, or anything unexpected" : mode === "payslip" ? "Enter payslip actuals without a document" : "Set up a card or statement without a document"}
-            action={mode === "receipt" ? <span className="inline-actions"><IconButton icon="restore" label="Add refund manually" onClick={startRefund} /><Button kind="ghost" onClick={startManual}><Icon name="plus" />Add</Button></span> : <Button kind="ghost" onClick={startManual}><Icon name="plus" />Add</Button>}
-            noMargin
-          />
-        </Card>
       )}
 
       {!draft && mode === "receipt" && <DriveThroughFavorites vault={vault} persist={persist} notify={notify} openModal={openModal} currentOwner={currentOwner} />}
